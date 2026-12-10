@@ -1,0 +1,37 @@
+flowchart TB
+  subgraph Client["Presentation layer"]
+    WEB["Next.js web app<br/>App Router, TypeScript, Tailwind, shadcn/ui, TanStack Query"]
+  end
+  subgraph API["Application layer - FastAPI /api/v1"]
+    R["Routers: auth, settings, knowledge, icp, runs, leads,<br/>outreach, channels, reports, insights, support, admin, voice"]
+    SV["Services: messaging, autonomy, knowledge, icp, insights,<br/>notifications, contact filter"]
+    CORE["Core: security (JWT / Auth0), tenancy, lead_state machine,<br/>tracing (agent_run), crypto, phones"]
+  end
+  subgraph ORCH["Orchestration layer - arq worker on Redis"]
+    J["Jobs: build_icp, run_sourcing, score_leads, enrich_leads,<br/>find_missing_phones, outreach_tick, send_message,<br/>handle_inbound, daily_cycle (09:00 Cairo), feedback"]
+  end
+  subgraph AI["AI layer - app.agents"]
+    AG["ICP Builder - Query Generator - Lead Scorer -<br/>Message Personalizer - Reply Classifier - Reply Agent (tools) -<br/>Feedback Learner - Support Assistant"]
+    LLM["llm_structured / llm_tool_loop<br/>SMART and FAST tiers, validation, retries, cost"]
+  end
+  subgraph ADP["Adapters layer - app.adapters.registry"]
+    A1["LLM provider<br/>(OpenAI-compatible)"]
+    A2["Search sources<br/>(Google Places)"]
+    A3["Enrichers<br/>(website crawler, Place Details, web phone search)"]
+    A4["Channels<br/>(WhatsApp Cloud API, WAHA QR-linked)"]
+  end
+  subgraph DATA["Data layer"]
+    PG[("PostgreSQL 16")]
+    RD[("Redis 7")]
+  end
+  VB["voice-bridge (Node.js)<br/>RNNoise + Silero VAD"]
+  WEB -->|"same-origin /api rewrite, JWT cookie"| R
+  R --> SV --> CORE
+  R -->|enqueue| RD
+  RD --> J
+  J --> AG --> LLM --> A1
+  J --> A2 & A3 & A4
+  SV --> PG
+  J --> PG
+  CORE --> PG
+  VB <-->|"WebSocket /voice/live"| R

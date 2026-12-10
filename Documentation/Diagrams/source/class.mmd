@@ -1,0 +1,121 @@
+classDiagram
+  direction TB
+  class Tenant {
+    +UUID id
+    +str name
+    +datetime suspended_at
+  }
+  class User {
+    +UUID id
+    +str email
+    +str full_name
+    +str role
+    +datetime banned_at
+  }
+  class BusinessSettings {
+    +str company_name
+    +str language
+    +AutonomyMode autonomy_mode
+    +FirstTouchMode first_touch_mode
+    +bool agent_enabled
+    +bool demo_mode
+    +int score_threshold
+  }
+  class IcpVersion {
+    +int version
+    +CompanyProfile company_profile
+    +ICP icp
+    +bool is_active
+  }
+  class Lead {
+    +str name
+    +str category
+    +str governorate
+    +LeadStatus status
+    +int score
+    +list score_reasons
+    +str ref_code
+    +bool agent_paused
+  }
+  class Contact {
+    +ContactType type
+    +str value
+    +str source
+    +bool is_primary
+    +bool on_whatsapp
+  }
+  class Conversation {
+    +ChannelType channel
+    +str contact_value
+    +datetime window_expires_at
+  }
+  class Message {
+    +MessageDirection direction
+    +MessageAuthor author
+    +MessageKind kind
+    +MessageStatus status
+    +ReplyIntent reply_intent
+    +str body
+  }
+  class AgentRun {
+    +AgentRunKind kind
+    +AgentRunStatus status
+    +str trigger
+    +Decimal total_cost_usd
+  }
+  class AgentStep {
+    +int seq
+    +StepType step_type
+    +str name
+    +str model
+    +int latency_ms
+    +Decimal cost_usd
+  }
+  class RunContext {
+    +UUID run_id
+    +UUID tenant_id
+    +step(step_type, name, ...)
+  }
+  class LeadStateMachine {
+    +ALLOWED dict
+    +transition(session, lead, to, reason, actor)
+  }
+  class LLMProvider {
+    <<interface>>
+    +complete(model, system, messages, effort, json_schema, tools) LLMResult
+  }
+  class SearchSource {
+    <<interface>>
+    +search(query, region, max_results) list~PlaceResult~
+  }
+  class Enricher {
+    <<interface>>
+    +enrich(lead_name, website, known) list~ContactCandidate~
+  }
+  class ChannelAdapter {
+    <<interface>>
+    +send_template(to, template_name, params) SendResult
+    +send_text(to, body) SendResult
+    +check_connection()
+  }
+  class Registry {
+    +get_search_source(name) SearchSource
+    +get_enrichers() list
+    +get_channel(session, tenant_id, channel) ChannelAdapter
+  }
+  Tenant "1" --> "*" User
+  Tenant "1" --> "1" BusinessSettings
+  Tenant "1" --> "*" IcpVersion
+  Tenant "1" --> "*" Lead
+  Lead "1" --> "*" Contact
+  Lead "1" --> "*" Conversation
+  Conversation "1" --> "*" Message
+  Tenant "1" --> "*" AgentRun
+  AgentRun "1" --> "*" AgentStep
+  AgentRun "1" --> "*" Message
+  RunContext ..> AgentRun : writes
+  LeadStateMachine ..> Lead : changes status
+  Registry ..> SearchSource
+  Registry ..> Enricher
+  Registry ..> ChannelAdapter
+  RunContext ..> LLMProvider : llm_structured / llm_tool_loop

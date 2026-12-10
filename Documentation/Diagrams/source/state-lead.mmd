@@ -1,0 +1,34 @@
+stateDiagram-v2
+  [*] --> new
+  new --> qualified
+  new --> disqualified
+  qualified --> enriched
+  qualified --> no_contact
+  qualified --> disqualified
+  no_contact --> enriched
+  enriched --> queued
+  queued --> contacted
+  queued --> enriched: first message rejected
+  contacted --> replied
+  replied --> interested
+  replied --> not_interested
+  replied --> wants_offer
+  replied --> wants_management
+  replied --> later
+  replied --> wrong_contact
+  later --> contacted: follow-up due
+  wrong_contact --> enriched
+  interested --> won
+  interested --> lost
+  wants_offer --> won
+  wants_management --> won
+  contacted --> won
+  contacted --> lost
+  not_interested --> lost
+  lost --> replied: new inbound
+  won --> [*]
+  disqualified --> [*]
+  note right of new
+    Any non-terminal status can move to opted_out,
+    which is terminal: the lead is never messaged again.
+  end note

@@ -1,0 +1,13 @@
+flowchart TD
+  S([Start]) --> R[Register workspace]
+  R --> O1[Fill company profile, products, regions, tone]
+  O1 --> O2[Upload PDF / DOCX / MD / TXT files]
+  O2 --> X[Extract text from files]
+  X --> I[ICP Builder agent drafts company profile + ICP]
+  I --> RV{Owner reviews ICP}
+  RV -- edit --> E[Save new ICP version source=user] --> CH
+  RV -- accept --> CH{WhatsApp connected?}
+  CH -- no --> CW[Connect Cloud API or scan QR] --> AG
+  CH -- yes --> AG[Turn agent on]
+  AG --> RUN[First sourcing run queued]
+  RUN --> F([Leads appear in CRM])

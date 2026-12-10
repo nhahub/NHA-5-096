@@ -1,0 +1,200 @@
+---
+title: ERD 1 - Lead generation domain (tenant-scoped)
+---
+erDiagram
+  tenants {
+    uuid id PK
+    text name
+    timestamptz suspended_at
+  }
+  users {
+    text email
+    text full_name
+    text role
+    uuid id PK
+    uuid tenant_id FK
+    timestamptz banned_at
+  }
+  business_settings {
+    uuid tenant_id FK
+    text company_name
+    text language
+    text autonomy_mode
+    text first_touch_mode
+    bool agent_enabled
+    bool demo_mode
+    uuid id PK
+  }
+  knowledge_files {
+    text filename
+    int char_count
+    text status
+    uuid id PK
+    uuid tenant_id FK
+  }
+  icp_versions {
+    int version
+    jsonb company_profile
+    jsonb icp
+    text source
+    bool is_active
+    uuid id PK
+    uuid tenant_id FK
+  }
+  learned_insights {
+    int version
+    jsonb insights
+    bool is_active
+    uuid id PK
+    uuid tenant_id FK
+  }
+  agent_runs {
+    uuid id PK
+    uuid tenant_id FK
+    text kind
+    text status
+    text trigger
+    numeric total_cost_usd
+  }
+  agent_steps {
+    uuid id PK
+    uuid tenant_id FK
+    uuid run_id FK
+    int seq
+    text step_type
+    text name
+    text model
+    numeric cost_usd
+    int latency_ms
+  }
+  search_queries {
+    uuid run_id FK
+    text source
+    text query_text
+    int results_count
+    uuid id PK
+    uuid tenant_id FK
+  }
+  leads {
+    text name
+    text category
+    text governorate
+    text status
+    int score
+    bool agent_paused
+    text ref_code
+    text dedupe_key
+    uuid id PK
+    uuid tenant_id FK
+  }
+  contacts {
+    uuid lead_id FK
+    text type
+    text value
+    text source
+    bool is_primary
+    uuid id PK
+    uuid tenant_id FK
+    bool on_whatsapp
+  }
+  conversations {
+    uuid lead_id FK
+    text channel
+    text contact_value
+    timestamptz window_expires_at
+    uuid id PK
+    uuid tenant_id FK
+  }
+  messages {
+    uuid conversation_id FK
+    uuid lead_id FK
+    text direction
+    text author
+    text kind
+    text body
+    text status
+    text reply_intent
+    uuid agent_run_id FK
+    uuid id PK
+    uuid tenant_id FK
+  }
+  message_templates {
+    text name
+    text purpose
+    text status
+    uuid id PK
+    uuid tenant_id FK
+  }
+  channel_connections {
+    text channel
+    text status
+    text secrets_encrypted
+    uuid id PK
+    uuid tenant_id FK
+  }
+  demo_routes {
+    text test_phone
+    uuid lead_id FK
+    uuid id PK
+    uuid tenant_id FK
+  }
+  lead_status_history {
+    uuid lead_id FK
+    text from_status
+    text to_status
+    text actor
+    uuid id PK
+    uuid tenant_id FK
+  }
+  lead_notes {
+    uuid lead_id FK
+    uuid author_user_id FK
+    text body
+    uuid id PK
+    uuid tenant_id FK
+  }
+  lead_outcomes {
+    uuid lead_id FK
+    text outcome
+    numeric value_egp
+    uuid id PK
+    uuid tenant_id FK
+  }
+  notifications {
+    text kind
+    text title
+    timestamptz read_at
+    uuid id PK
+    uuid tenant_id FK
+  }
+  tenants ||--o{ agent_runs : "tenant_id"
+  tenants ||--o{ agent_steps : "tenant_id"
+  agent_runs ||--o{ agent_steps : "run_id"
+  tenants ||--|| business_settings : "tenant_id"
+  tenants ||--o{ icp_versions : "tenant_id"
+  tenants ||--o{ search_queries : "tenant_id"
+  agent_runs ||--o{ search_queries : "run_id"
+  tenants ||--o{ channel_connections : "tenant_id"
+  tenants ||--o{ leads : "tenant_id"
+  tenants ||--o{ message_templates : "tenant_id"
+  tenants ||--o{ notifications : "tenant_id"
+  leads ||--o{ contacts : "lead_id"
+  tenants ||--o{ contacts : "tenant_id"
+  leads ||--o{ conversations : "lead_id"
+  tenants ||--o{ conversations : "tenant_id"
+  leads ||--o{ lead_status_history : "lead_id"
+  tenants ||--o{ lead_status_history : "tenant_id"
+  leads ||--o{ messages : "lead_id"
+  agent_runs ||--o{ messages : "agent_run_id"
+  conversations ||--o{ messages : "conversation_id"
+  tenants ||--o{ messages : "tenant_id"
+  tenants ||--o{ users : "tenant_id"
+  users ||--o{ lead_notes : "author_user_id"
+  tenants ||--o{ lead_notes : "tenant_id"
+  leads ||--o{ lead_notes : "lead_id"
+  tenants ||--o{ lead_outcomes : "tenant_id"
+  leads ||--o{ lead_outcomes : "lead_id"
+  leads ||--o{ demo_routes : "lead_id"
+  tenants ||--o{ demo_routes : "tenant_id"
+  tenants ||--o{ learned_insights : "tenant_id"
+  tenants ||--o{ knowledge_files : "tenant_id"

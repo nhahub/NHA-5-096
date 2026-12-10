@@ -1,0 +1,22 @@
+stateDiagram-v2
+  [*] --> pending_approval: needs approval
+  [*] --> queued: autopilot
+  [*] --> awaiting_manual_send: assisted
+  [*] --> received: inbound
+  [*] --> blocked: opted out / guardrail
+  pending_approval --> approved
+  pending_approval --> rejected
+  approved --> queued
+  awaiting_manual_send --> sent: owner taps I sent it
+  awaiting_manual_send --> rejected: skip
+  queued --> sent
+  queued --> failed
+  queued --> blocked
+  sent --> delivered
+  delivered --> read
+  sent --> failed
+  read --> [*]
+  rejected --> [*]
+  failed --> [*]
+  blocked --> [*]
+  received --> [*]

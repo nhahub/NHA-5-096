@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  actor L as Lead
+  participant WA as WhatsApp (Cloud API / WAHA)
+  participant API as FastAPI webhook
+  participant Q as Redis (arq)
+  participant W as Worker
+  participant RC as Reply Classifier (FAST)
+  participant RA as Reply Agent (SMART + tools)
+  participant DB as PostgreSQL
+  actor O as Business Owner
+  L->>WA: reply message
+  WA->>API: POST /webhooks/whatsapp (signed)
+  API->>API: verify signature
+  API->>DB: store inbound message, open 24h window
+  API->>Q: enqueue job_handle_inbound
+  Q->>W: job_handle_inbound
+  W->>DB: opted_out? stop
+  W->>RC: lead_message wrapped as untrusted data
+  RC-->>W: ReplyClassification (intent, confidence)
+  W->>DB: transition status via lead_state
+  alt interested / wants_management / big discount
+    W->>DB: agent_paused = true
+    W->>O: notification (hot lead)
+  else question / other
+    W->>RA: conversation + tools bound to this lead
+    RA->>DB: search_knowledge
+    RA-->>W: send_reply / schedule_followup
+    W->>WA: send text (demo routing if on)
+    WA->>L: answer in Egyptian Arabic
+  end

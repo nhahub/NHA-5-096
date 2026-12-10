@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1018" viewBox="0 0 1240 1018" font-family="Segoe UI, Arial" font-size="14">
+<rect width="1240" height="1018" fill="white"/>
+<defs><marker id="open" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L10,6 L0,12" fill="none" stroke="#10231C"/></marker><marker id="tri" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L14,8 L0,16 Z" fill="white" stroke="#10231C"/></marker></defs>
+<text x="620.0" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#10231C">Use Case Diagram - Nexus B2B</text>
+<rect x="250" y="60" width="740" height="938" rx="14" fill="#F5F8F6" stroke="#079669" stroke-width="2"/>
+<text x="620" y="82" text-anchor="middle" font-weight="700" fill="#079669">Nexus B2B system</text>
+<line x1="118" y1="389.0" x2="285" y2="130" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="389.0" x2="285" y2="204" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="389.0" x2="285" y2="278" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="389.0" x2="285" y2="352" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="389.0" x2="285" y2="426" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="389.0" x2="285" y2="500" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="389.0" x2="285" y2="574" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="389.0" x2="285" y2="648" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="833.0" x2="285" y2="722" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="833.0" x2="285" y2="796" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="833.0" x2="285" y2="870" stroke="#10231C" stroke-width="1.2"/>
+<line x1="118" y1="833.0" x2="285" y2="944" stroke="#10231C" stroke-width="1.2"/>
+<line x1="1122" y1="426" x2="965" y2="352" stroke="#10231C" stroke-width="1.2"/>
+<line x1="1122" y1="167.0" x2="965" y2="130" stroke="#10231C" stroke-width="1.2"/>
+<line x1="1122" y1="167.0" x2="965" y2="204" stroke="#10231C" stroke-width="1.2"/>
+<line x1="1122" y1="426" x2="965" y2="500" stroke="#10231C" stroke-width="1.2"/>
+<line x1="1122" y1="796" x2="965" y2="722" stroke="#10231C" stroke-width="1.2"/>
+<line x1="1122" y1="796" x2="965" y2="796" stroke="#10231C" stroke-width="1.2"/>
+<line x1="1122" y1="796" x2="965" y2="870" stroke="#10231C" stroke-width="1.2"/>
+<line x1="615" y1="352" x2="635" y2="352" stroke="#10231C" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="625.0" y="318" text-anchor="middle" font-style="italic" fill="#10231C">&#171;include&#187;</text>
+<line x1="90" y1="449.0" x2="90" y2="789.0" stroke="#10231C" marker-end="url(#tri)"/>
+<ellipse cx="450" cy="130" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="135" text-anchor="middle" fill="#10231C">Onboard: company, products, regions</text>
+<ellipse cx="450" cy="204" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="209" text-anchor="middle" fill="#10231C">Upload knowledge files</text>
+<ellipse cx="450" cy="278" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="283" text-anchor="middle" fill="#10231C">Review and edit the ICP</text>
+<ellipse cx="450" cy="352" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="357" text-anchor="middle" fill="#10231C">Run the agent now</text>
+<ellipse cx="450" cy="426" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="431" text-anchor="middle" fill="#10231C">Connect WhatsApp channel</text>
+<ellipse cx="450" cy="500" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="505" text-anchor="middle" fill="#10231C">Send assisted message from own WhatsApp</text>
+<ellipse cx="450" cy="574" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="579" text-anchor="middle" fill="#10231C">Receive hot-lead notifications</text>
+<ellipse cx="450" cy="648" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="653" text-anchor="middle" fill="#10231C">Open support ticket / AI support chat</text>
+<ellipse cx="450" cy="722" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="727" text-anchor="middle" fill="#10231C">Register / log in</text>
+<ellipse cx="450" cy="796" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="801" text-anchor="middle" fill="#10231C">Approve, edit or reject messages</text>
+<ellipse cx="450" cy="870" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="875" text-anchor="middle" fill="#10231C">Manage leads in CRM (notes, status, won/lost)</text>
+<ellipse cx="450" cy="944" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="450" y="949" text-anchor="middle" fill="#10231C">View reports, costs and agent activity</text>
+<ellipse cx="800" cy="352" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="800" y="357" text-anchor="middle" fill="#10231C">Find, score and enrich leads</text>
+<ellipse cx="800" cy="130" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="800" y="135" text-anchor="middle" fill="#10231C">Chat or call the AI assistant on WhatsApp</text>
+<ellipse cx="800" cy="204" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="800" y="209" text-anchor="middle" fill="#10231C">Opt out of messages</text>
+<ellipse cx="800" cy="500" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="800" y="505" text-anchor="middle" fill="#10231C">Learn from won / lost deals</text>
+<ellipse cx="800" cy="722" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="800" y="727" text-anchor="middle" fill="#10231C">Moderate workspaces and users</text>
+<ellipse cx="800" cy="796" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="800" y="801" text-anchor="middle" fill="#10231C">Answer support tickets</text>
+<ellipse cx="800" cy="870" rx="165" ry="27" fill="#DDF8EC" stroke="#079669" stroke-width="1.6"/>
+<text x="800" y="875" text-anchor="middle" fill="#10231C">Configure LLM providers and search sources</text>
+<g stroke="#10231C" stroke-width="2" fill="none"><circle cx="90" cy="359.0" r="11"/><line x1="90" y1="370.0" x2="90" y2="399.0"/><line x1="72" y1="381.0" x2="108" y2="381.0"/><line x1="90" y1="399.0" x2="76" y2="421.0"/><line x1="90" y1="399.0" x2="104" y2="421.0"/></g><text x="90" y="441.0" text-anchor="middle" font-weight="600" fill="#10231C">Business Owner</text>
+<g stroke="#10231C" stroke-width="2" fill="none"><circle cx="90" cy="803.0" r="11"/><line x1="90" y1="814.0" x2="90" y2="843.0"/><line x1="72" y1="825.0" x2="108" y2="825.0"/><line x1="90" y1="843.0" x2="76" y2="865.0"/><line x1="90" y1="843.0" x2="104" y2="865.0"/></g><text x="90" y="885.0" text-anchor="middle" font-weight="600" fill="#10231C">Team Member</text>
+<g stroke="#10231C" stroke-width="2" fill="none"><circle cx="1150" cy="137.0" r="11"/><line x1="1150" y1="148.0" x2="1150" y2="177.0"/><line x1="1132" y1="159.0" x2="1168" y2="159.0"/><line x1="1150" y1="177.0" x2="1136" y2="199.0"/><line x1="1150" y1="177.0" x2="1164" y2="199.0"/></g><text x="1150" y="219.0" text-anchor="middle" font-weight="600" fill="#10231C">Lead (B2B customer)</text>
+<g stroke="#10231C" stroke-width="2" fill="none"><circle cx="1150" cy="396" r="11"/><line x1="1150" y1="407" x2="1150" y2="436"/><line x1="1132" y1="418" x2="1168" y2="418"/><line x1="1150" y1="436" x2="1136" y2="458"/><line x1="1150" y1="436" x2="1164" y2="458"/></g><text x="1150" y="478" text-anchor="middle" font-weight="600" fill="#10231C">Scheduler (cron)</text>
+<g stroke="#10231C" stroke-width="2" fill="none"><circle cx="1150" cy="766" r="11"/><line x1="1150" y1="777" x2="1150" y2="806"/><line x1="1132" y1="788" x2="1168" y2="788"/><line x1="1150" y1="806" x2="1136" y2="828"/><line x1="1150" y1="806" x2="1164" y2="828"/></g><text x="1150" y="848" text-anchor="middle" font-weight="600" fill="#10231C">Platform Admin</text>
+</svg>

@@ -1,0 +1,44 @@
+flowchart TB
+  O["Business Owner"]
+  L["Lead"]
+  G["Google Places"]
+  WA["WhatsApp"]
+  P1(("1.0 Build ICP"))
+  P2(("2.0 Source leads"))
+  P3(("3.0 Score and qualify"))
+  P4(("4.0 Enrich contacts"))
+  P5(("5.0 Outreach and approval"))
+  P6(("6.0 Handle replies"))
+  P7(("7.0 CRM and reports"))
+  P8(("8.0 Learn from outcomes"))
+  D1[("D1 business_settings, knowledge_files")]
+  D2[("D2 icp_versions")]
+  D3[("D3 leads, contacts")]
+  D4[("D4 messages, conversations")]
+  D5[("D5 agent_runs, agent_steps")]
+  D6[("D6 lead_outcomes, learned_insights")]
+  O -->|"files, onboarding"| D1
+  D1 --> P1 --> D2
+  D2 --> P2
+  P2 <-->|"queries / places"| G
+  P2 --> D3
+  D3 --> P3
+  D2 --> P3
+  D6 -->|insights| P3
+  P3 -->|"score, reasons, status"| D3
+  D3 --> P4 -->|"phones, websites"| D3
+  D3 --> P5
+  O -->|"approve / edit"| P5
+  P5 --> D4
+  P5 -->|messages| WA --> L
+  L -->|replies| WA -->|webhook| P6
+  P6 --> D4
+  P6 -->|status| D3
+  P6 -->|"hot lead alert"| O
+  D3 --> P7
+  D4 --> P7
+  D5 --> P7
+  P7 -->|"CRM, reports, costs"| O
+  O -->|"won / lost"| D6
+  D6 --> P8 -->|"learned insights"| D6
+  P1 & P2 & P3 & P5 & P6 -.->|"trace steps"| D5

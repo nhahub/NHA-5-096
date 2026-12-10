@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  participant C as Cron 09:00 / Run agent now
+  participant Q as Redis (arq)
+  participant W as Worker
+  participant QG as Query Generator (SMART)
+  participant GP as Google Places
+  participant SC as Lead Scorer (FAST)
+  participant EN as Enrichers
+  participant DB as PostgreSQL
+  C->>Q: enqueue job_run_sourcing(tenant)
+  Q->>W: job_run_sourcing
+  W->>DB: open agent_run (sourcing)
+  W->>QG: active ICP + insights
+  QG-->>W: QueryPlan (5-15 queries)
+  loop each query
+    W->>GP: search(query, region)
+    GP-->>W: PlaceResult list
+  end
+  W->>DB: normalize, dedupe, insert leads (status new)
+  W->>Q: enqueue job_score_leads
+  Q->>W: job_score_leads
+  W->>SC: batch of 15 leads + ICP
+  SC-->>W: LeadScoreBatch (score, fit, reasons)
+  W->>DB: transition new -> qualified / disqualified
+  W->>Q: enqueue job_enrich_leads
+  Q->>W: job_enrich_leads
+  W->>EN: website crawl, Place Details, web phone search
+  EN-->>W: ContactCandidates
+  W->>DB: save contacts, transition -> enriched / no_contact
+  W->>DB: close agent_run (tokens, cost)

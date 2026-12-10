@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  actor L as Caller (lead)
+  participant WA as WhatsApp call
+  participant VB as voice-bridge
+  participant API as FastAPI /voice
+  participant GL as Gemini Live
+  L->>WA: calls business number
+  WA->>VB: incoming call offer
+  VB->>WA: reject, then call the caller back
+  VB->>API: POST /webhooks/whatsapp/voice-call
+  API-->>VB: live session token
+  VB->>API: WebSocket /voice/live/token
+  API->>GL: open live session (company context)
+  loop every 32 ms audio frame (16 kHz mono)
+    WA->>VB: caller audio
+    VB->>VB: RNNoise denoise, Silero VAD score, TurnGate
+    VB->>API: cleaned speech or silence
+    API->>GL: audio stream
+    GL-->>API: agent voice audio
+    API-->>VB: audio
+    VB-->>WA: play to caller
+  end
+  Note over VB: barge-in - caller speech over ~256 ms stops agent audio

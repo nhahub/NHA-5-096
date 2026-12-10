@@ -1,0 +1,40 @@
+flowchart LR
+  user["Browser<br/>business owner / admin"]
+  phone["Lead's phone<br/>(WhatsApp)"]
+  GH["GitHub Actions<br/>CI gate on main"]
+  subgraph SRV["Production server - Linux, Docker Compose"]
+    direction TB
+    NG["nginx<br/>TLS - nexusb2b.app"]
+    AP["autopublish (systemd)<br/>newest green main,<br/>health check, rollback"]
+    subgraph NET["Docker network"]
+      direction TB
+      WEB["web :3001<br/>Next.js"]
+      API["api :8000<br/>FastAPI"]
+      WRK["worker<br/>arq jobs + cron"]
+      VB["voice-bridge :3006<br/>Node.js, VAD"]
+      DB[("PostgreSQL 16 :5432")]
+      RD[("Redis 7 :6379")]
+    end
+    WAHA["WAHA :3005<br/>QR-linked WhatsApp"]
+  end
+  subgraph EXT["External services"]
+    direction TB
+    WA["Meta WhatsApp Cloud API"]
+    GP["Google Places API"]
+    LL["LLM provider API"]
+    GL["Gemini Live"]
+  end
+  user -->|HTTPS| NG --> WEB
+  WEB -->|"/api rewrite"| API
+  API --> DB
+  API --> RD
+  WRK --> DB
+  WRK --> RD
+  VB <-->|WebSocket| API
+  API -->|"HTTPS calls"| EXT
+  WRK -->|"HTTPS calls"| EXT
+  API --> WAHA
+  WA -->|"webhooks"| NG
+  phone <--> WA
+  phone <--> WAHA
+  GH -->|"green build"| AP -->|"docker compose up"| NET

@@ -1,0 +1,107 @@
+---
+title: ERD 2 - Platform, support, moderation and billing
+---
+erDiagram
+  tenants {
+    uuid id PK
+    text name
+    timestamptz suspended_at
+  }
+  users {
+    text email
+    text full_name
+    text role
+    uuid id PK
+    uuid tenant_id FK
+    timestamptz banned_at
+  }
+  workspace_memberships {
+    uuid id PK
+    uuid user_id FK
+    uuid tenant_id FK
+    text role
+  }
+  user_devices {
+    uuid id PK
+    uuid user_id FK
+  }
+  support_tickets {
+    uuid id PK
+    uuid tenant_id FK
+    bigint number
+    text subject
+    text priority
+    text status
+  }
+  support_messages {
+    uuid id PK
+    uuid tenant_id FK
+    uuid ticket_id FK
+    text author_side
+    text body
+  }
+  abuse_flags {
+    uuid id PK
+    uuid tenant_id FK
+    text source
+    text severity
+    text status
+  }
+  moderation_actions {
+    uuid id PK
+    uuid tenant_id FK
+    text actor_role
+    text action
+  }
+  billing_subscriptions {
+    uuid id PK
+    uuid tenant_id FK
+  }
+  billing_invoices {
+    uuid id PK
+    uuid tenant_id FK
+  }
+  billing_payment_methods {
+    uuid id PK
+    uuid tenant_id FK
+  }
+  subscription_plans {
+    uuid id PK
+    text name
+    bool is_active
+  }
+  billing_coupons {
+    uuid id PK
+    text code
+    bool is_active
+  }
+  payment_gateways {
+    uuid id PK
+    text provider
+  }
+  llm_provider_configs {
+    uuid id PK
+    varchar name
+    bool is_active
+  }
+  search_source_configs {
+    uuid id PK
+    varchar name
+    bool is_active
+  }
+  db_backups {
+    uuid id PK
+    text status
+  }
+  tenants ||--o{ users : "tenant_id"
+  tenants ||--o{ abuse_flags : "tenant_id"
+  tenants ||--o{ moderation_actions : "tenant_id"
+  tenants ||--o{ support_tickets : "tenant_id"
+  tenants ||--o{ support_messages : "tenant_id"
+  support_tickets ||--o{ support_messages : "ticket_id"
+  users ||--o{ workspace_memberships : "user_id"
+  tenants ||--o{ workspace_memberships : "tenant_id"
+  users ||--o{ user_devices : "user_id"
+  tenants ||--o{ billing_payment_methods : "tenant_id"
+  tenants ||--o{ billing_subscriptions : "tenant_id"
+  tenants ||--o{ billing_invoices : "tenant_id"

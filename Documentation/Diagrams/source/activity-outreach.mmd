@@ -1,0 +1,21 @@
+flowchart TD
+  S([Lead enriched]) --> OP{Opted out?}
+  OP -- yes --> STOP([Never message - blocked])
+  OP -- no --> DR[Message Personalizer writes draft]
+  DR --> MODE{first_touch_mode}
+  MODE -- assisted --> AW[awaiting_manual_send + wa.me link]
+  AW --> OW{Owner sends it?}
+  OW -- yes --> SENT[Mark sent, lead contacted]
+  OW -- skip --> REJ[Rejected, lead back to enriched]
+  MODE -- api_template --> NA{needs approval?}
+  NA -- yes --> PA[pending_approval]
+  PA --> AP{Owner decision}
+  AP -- approve / edit --> QU[queued]
+  AP -- reject --> REJ
+  NA -- autopilot --> QU
+  QU --> DM{demo_mode?}
+  DM -- yes --> RT[Redirect to whitelisted test phone]
+  DM -- no --> SD[Send to lead]
+  RT --> SENT
+  SD --> SENT
+  SENT --> WAIT([Wait for reply or follow-up day])

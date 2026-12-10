@@ -1,0 +1,14 @@
+flowchart TB
+  F["feature/* branch"] -->|"pull request + review"| DV["develop"]
+  DV -->|"release PR (develop only)"| MN["main"]
+  subgraph CI["GitHub Actions - CI gate"]
+    C1["backend: ruff, mypy, pytest"]
+    C2["frontend: lint, typecheck, tests"]
+    C3["security scan"]
+    C4["architecture guard"]
+    C5["smoke test"]
+  end
+  F -.-> CI
+  DV -.-> CI
+  MN -.-> CI
+  MN -->|"autopublish: newest green main"| SRV["Production server<br/>health check + rollback"]

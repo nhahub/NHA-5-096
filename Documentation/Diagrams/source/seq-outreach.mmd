@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  participant CR as Cron every 5 min
+  participant W as Worker
+  participant MP as Message Personalizer (SMART)
+  participant DB as PostgreSQL
+  actor O as Business Owner
+  participant API as FastAPI
+  participant WA as WhatsApp
+  CR->>W: job_outreach_tick
+  W->>DB: leads due (enriched, next_action_at)
+  W->>MP: company profile + ICP + lead
+  MP-->>W: AssistedMessage / PersonalizedOpening
+  alt first_touch_mode = assisted
+    W->>DB: message awaiting_manual_send + wa.me link
+    O->>API: open wa.me link, send from own phone, "I sent it"
+    API->>DB: mark sent, lead -> contacted
+  else api_template
+    W->>DB: message pending_approval
+    O->>API: approve (optionally edit)
+    API->>W: enqueue job_send_message
+    W->>DB: check opt-out, demo routing
+    W->>WA: send template
+    WA-->>API: delivery status webhook
+    API->>DB: sent / delivered / read
+  end

@@ -1,0 +1,19 @@
+flowchart LR
+  O["Business Owner"]
+  L["Lead (B2B customer)"]
+  A["Platform Admin"]
+  G["Google Places"]
+  W["WhatsApp"]
+  M["LLM provider"]
+  P(("0<br/>Nexus B2B<br/>AI SDR system"))
+  O -->|"company info, files, ICP edits, approvals, outcomes"| P
+  P -->|"qualified leads, drafts, notifications, reports"| O
+  L -->|"replies, calls, opt-out"| P
+  P -->|"personalized messages, answers, voice"| L
+  A -->|"moderation, support answers, provider config"| P
+  P -->|"flags, tickets, platform stats"| A
+  P -->|"search queries"| G
+  G -->|"places: name, phone, website, rating"| P
+  P <-->|"messages, delivery statuses"| W
+  P -->|"prompts with context"| M
+  M -->|"structured answers"| P

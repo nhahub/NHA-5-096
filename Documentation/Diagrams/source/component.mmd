@@ -1,0 +1,34 @@
+flowchart LR
+  subgraph FE["web (Next.js)"]
+    P1["Pages: dashboard, ICP, leads, pipeline,<br/>outreach, activity, reports, settings, support, admin"]
+    P2["src/lib/api.ts + hooks (TanStack Query)"]
+    P1 --> P2
+  end
+  subgraph BE["api (FastAPI)"]
+    B1["Routers /api/v1"]
+    B2["Services"]
+    B3["core: lead_state, tracing, tenancy, security"]
+    B4["agents + prompts"]
+    B5["adapters.registry"]
+    B1 --> B2 --> B3
+    B2 --> B4 --> B5
+  end
+  subgraph WK["worker (arq)"]
+    W1["jobs + cron"]
+  end
+  subgraph VB["voice-bridge"]
+    V1["Baileys / WhatsApp calls"]
+    V2["audio: RNNoise, Silero VAD, TurnGate"]
+    V1 --> V2
+  end
+  P2 -->|HTTP JSON| B1
+  W1 --> B2
+  W1 --> B4
+  V2 -->|WebSocket| B1
+  B5 --> X1["Google Places API"]
+  B5 --> X2["WhatsApp Cloud API / WAHA"]
+  B5 --> X3["LLM API (OpenAI-compatible)"]
+  B1 --> X4["Gemini Live (voice)"]
+  B3 --> DB[("PostgreSQL")]
+  W1 --> Q[("Redis")]
+  B1 --> Q

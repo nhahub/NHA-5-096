@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nexus B2B — DEPI Infographic</title>
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Segoe UI Variable Text", Arial, sans-serif;
+    color: #0B3B2C;
+    background:
+      radial-gradient(900px 420px at 8% 0%, #DDF1E3 0%, transparent 70%),
+      radial-gradient(900px 500px at 100% 100%, #DCEFE2 0%, transparent 70%),
+      #EEF6F0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    position: relative;
+  }
+  svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ---------- header ---------- */
+  .header { position: absolute; left: 24px; right: 24px; top: 8px; height: 84px; display: flex; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 14px; width: 500px; }
+  .brand img.depi { height: 78px; }
+  .brand img.mcit { height: 54px; }
+  .vbar { width: 2px; height: 58px; background: #9CCBAA; border-radius: 2px; }
+  .brand .txt { line-height: 1.25; }
+  .brand .txt b { display: block; font-size: 20px; letter-spacing: .5px; color: #0B5D3F; }
+  .brand .txt span { display: block; font-size: 14px; color: #3F6152; }
+  .brand .txt .track { margin-top: 3px; display: inline-block; font-size: 14px; font-weight: 700; color: #0B5D3F; background: #D3F0DF; border-radius: 99px; padding: 2px 10px; }
+  .title { flex: 1; text-align: center; line-height: 1.2; }
+  .title h1 { font-size: 38px; font-weight: 800; letter-spacing: -.3px; color: #0B3B2C; }
+  .title h1 em { font-style: normal; color: #1E8F4E; }
+  .title .sum { font-size: 16px; color: #2E5444; margin-top: 2px; }
+  .title .team { font-size: 14px; color: #3F6152; margin-top: 4px; }
+  .title .team b { color: #0B5D3F; }
+  .title .team .sep { color: #9CCBAA; margin: 0 8px; }
+  .nexus { width: 300px; display: flex; justify-content: flex-end; }
+  .nexus img { height: 62px; }
+
+  /* ---------- roadmap: connected cards ---------- */
+  .road { position: absolute; left: 24px; right: 24px; top: 100px; height: 168px; display: flex; gap: 36px; }
+  .road::before { content: ""; position: absolute; left: 40px; right: 40px; top: 50%; height: 3px; margin-top: -1.5px; background: repeating-linear-gradient(90deg, #8FC9A1 0 8px, transparent 8px 14px); }
+  .seg { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 12px;
+    background: linear-gradient(180deg, #E6F6EC 0%, #CBEAD5 100%); border: 1.5px solid #B8DEC4; border-radius: 18px; box-shadow: 0 8px 18px rgba(11,59,44,.10); }
+  .seg + .seg::before { content: ""; position: absolute; left: -32px; top: 50%; margin-top: -14px; width: 28px; height: 28px; border-radius: 50%; background: #0B5D3F; box-shadow: 0 3px 8px rgba(11,59,44,.25); z-index: 2; }
+  .seg + .seg::after { content: ""; position: absolute; left: -22px; top: 50%; margin-top: -7px; z-index: 3; border-left: 10px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+  .seg.hot { background: linear-gradient(180deg, #146B3E 0%, #08401F 100%); border-color: #08401F; color: #fff; }
+  .seg .ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 13px; background: #0B5D3F; color: #fff; font-size: 24px; margin-bottom: 8px; }
+  .seg .ic svg { font-size: 24px; }
+  .seg.hot .ic { background: #A6E05A; color: #0B3B2C; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; letter-spacing: .3px; color: #0B3B2C;
+    background: #fff; border: 1px solid #B8DEC4; border-radius: 99px; padding: 2px 14px; white-space: nowrap; }
+  .seg.hot .pill { background: #A6E05A; border-color: #A6E05A; }
+  .pill i { font-style: normal; color: #1E8F4E; }
+  .seg.hot .pill i { color: #0B5D3F; }
+  .kw { margin-top: 7px; font-size: 14.5px; font-weight: 600; line-height: 1.35; color: #12402F; }
+  .seg.hot .kw { color: #E7F7EC; }
+
+  /* ---------- cards ---------- */
+  .card { position: absolute; background: rgba(255,255,255,.82); border: 1.5px solid #D3E7DA; border-radius: 18px;
+    box-shadow: 0 8px 20px rgba(11,59,44,.07); padding: 10px 18px 12px; }
+  .ttl { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; letter-spacing: .6px; color: #0B5D3F; height: 26px; white-space: nowrap; }
+  .ttl .n { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: #0B5D3F; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0; }
+  .ttl svg { font-size: 20px; color: #1E8F4E; }
+  .ttl .note { margin-left: auto; font-size: 14px; font-weight: 600; letter-spacing: 0; color: #3F6152; font-style: italic; }
+
+  /* architecture */
+  #arch { left: 24px; top: 280px; width: 556px; height: 620px; }
+  .stack { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+  .layer { position: relative; display: flex; align-items: center; height: 51px; padding: 0 12px 0 14px; border-radius: 12px;
+    background: linear-gradient(180deg, #DDF2E4, #C6E7D0); border: 1px solid #ADD8BB; box-shadow: 0 3px 0 #9ACDA9; color: #0B3B2C; }
+  .layer .li { width: 30px; font-size: 24px; color: #0B5D3F; display: flex; }
+  .layer .ls { width: 2px; height: 30px; background: currentColor; opacity: .35; margin: 0 12px; }
+  .layer .lt { flex: 1; line-height: 1.15; }
+  .layer .lt b { display: block; font-size: 15px; font-weight: 800; letter-spacing: .3px; }
+  .layer .lt span { display: block; font-size: 12.5px; font-weight: 600; opacity: .85; }
+  .layer .lg { display: flex; gap: 6px; }
+  .lg .lo { width: 32px; height: 32px; border-radius: 9px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(11,59,44,.18); color: #0B5D3F; font-size: 18px; }
+  .lg .lo img { max-width: 22px; max-height: 22px; }
+  .layer.mid { background: linear-gradient(180deg, #4FAE6B, #3A9657); border-color: #2F844B; box-shadow: 0 3px 0 #2A7843; color: #fff; }
+  .layer.dark { background: linear-gradient(180deg, #14653A, #0A4426); border-color: #083A20; box-shadow: 0 3px 0 #062E19; color: #fff; }
+  .layer.mid .li, .layer.dark .li { color: #fff; }
+  .sub { font-size: 13px; font-weight: 800; letter-spacing: .6px; color: #0B5D3F; margin: 6px 0 6px; display: flex; align-items: center; gap: 6px; }
+  .sub svg { font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: #0B3B2C; background: #DFF2E5; border: 1px solid #BFE2CA; border-radius: 99px; padding: 3px 10px 3px 6px; white-space: nowrap; }
+  .chip .d { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #1E8F4E; color: #fff; font-size: 12px; }
+
+  /* AI components */
+  #ai { left: 596px; top: 280px; width: 1300px; height: 250px; }
+  .bricks { display: flex; gap: 6px; width: 966px; margin: 22px 0 0 8px; }
+  .brick { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .brick .body { position: relative; width: 100%; height: 142px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: linear-gradient(180deg, #BDE5C9, #A3D9B3); border: 1px solid #8CCB9F; box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 5px 0 #7DBF91; color: #0B3B2C; }
+  .brick .body::before, .brick .body::after { content: ""; position: absolute; top: -15px; width: 46px; height: 16px; border-radius: 8px 8px 3px 3px;
+    background: linear-gradient(180deg, #C9EBD3, #A9DCB8); border: 1px solid #8CCB9F; border-bottom: none; }
+  .brick .body::before { left: 22px; } .brick .body::after { right: 22px; }
+  .brick .bi { font-size: 40px; display: flex; margin-bottom: 8px; color: #0B5D3F; }
+  .brick b { font-size: 17px; font-weight: 800; line-height: 1.12; }
+  .brick.dark .body { background: linear-gradient(180deg, #146B3E, #0A4A28); border-color: #083A20; box-shadow: inset 0 2px 0 rgba(255,255,255,.15), 0 5px 0 #062E19; color: #fff; }
+  .brick.dark .body::before, .brick.dark .body::after { background: linear-gradient(180deg, #1C7A47, #12603A); border-color: #083A20; }
+  .brick.dark .bi { color: #fff; }
+  .brick .tag { margin-top: 10px; font-size: 12px; font-weight: 800; letter-spacing: .5px; border-radius: 99px; padding: 2px 10px; white-space: nowrap; }
+  .tag.smart { background: #0B5D3F; color: #fff; }
+  .tag.fast { background: #A6E05A; color: #0B3B2C; }
+  #ai .side { position: absolute; left: 1004px; top: 52px; width: 280px; padding-left: 16px; border-left: 2px solid #D3E7DA; }
+  .rel { font-size: 13.5px; line-height: 1.35; color: #12402F; }
+  .rel .row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+  .rel .row svg { font-size: 17px; color: #1E8F4E; margin-top: 1px; }
+  .rel b { color: #0B3B2C; }
+  .legend { display: flex; gap: 8px; margin-top: 4px; }
+  .legend .tag { font-size: 12px; font-weight: 800; letter-spacing: .4px; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+
+  /* tech stack */
+  #tech { left: 596px; top: 540px; width: 1300px; height: 180px; }
+  .pills { position: absolute; left: 18px; top: 44px; width: 880px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px 8px; }
+  .tp { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px 0 5px; border-radius: 12px; background: linear-gradient(180deg, #E6F6EC, #D0ECDA); border: 1px solid #B8DEC4; box-shadow: 0 2px 0 #A9D6B7; }
+  .tp .lo { width: 28px; height: 28px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; color: #0B5D3F; font-size: 17px; }
+  .tp .lo img { max-width: 20px; max-height: 20px; }
+  .tp .sp { width: 1.5px; height: 20px; background: #8FC9A1; }
+  .tp b { font-size: 14.5px; font-weight: 700; color: #0B3B2C; white-space: nowrap; }
+  #tech .apis { position: absolute; left: 920px; top: 10px; width: 362px; }
+  .apis .api { display: flex; align-items: center; gap: 10px; background: #F2FAF4; border: 1px solid #CFE8D7; border-radius: 12px; padding: 5px 10px; margin-top: 6px; }
+  .apis .api svg { font-size: 20px; color: #0B5D3F; }
+  .apis .api b { font-size: 14px; display: block; line-height: 1.15; }
+  .apis .api span { font-size: 12.5px; color: #3F6152; display: block; line-height: 1.15; }
+
+  /* timeline */
+  #tl { left: 596px; top: 730px; width: 862px; height: 170px; }
+  .tl { position: relative; display: flex; gap: 6px; margin-top: 8px; }
+  .tl::after { content: ""; position: absolute; left: 50px; right: 50px; bottom: -14px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #1E8F4E, #0B5D3F); }
+  .ph { position: relative; flex: 1; text-align: center; background: #DDF1E3; border: 1px solid #BFE2CA; border-radius: 12px; padding: 6px 2px 6px; height: 102px; }
+  .ph::after { content: ""; position: absolute; left: 50%; bottom: -22px; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3.5px solid #0B5D3F; z-index: 2; box-sizing: border-box; }
+  .ph::before { content: ""; position: absolute; left: 50%; bottom: -8px; width: 2px; height: 8px; margin-left: -1px; background: #0B5D3F; }
+  .ph .p { font-size: 18px; font-weight: 800; color: #0B3B2C; line-height: 1.1; }
+  .ph .t { font-size: 11.5px; letter-spacing: -.2px; font-weight: 700; color: #22513D; line-height: 1.2; height: 30px; display: flex; align-items: center; justify-content: center; }
+  .ph .dt { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12.5px; font-weight: 800; color: #0B3B2C; background: #BFE6CB; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+  .ph .dt svg { font-size: 12px; }
+  .ph.demo { background: linear-gradient(180deg, #146B3E, #08401F); border-color: #08401F; }
+  .ph.demo .p, .ph.demo .t { color: #fff; }
+  .ph.demo .dt { background: #A6E05A; }
+  .ph.demo::after { background: #A6E05A; }
+
+  /* deployment */
+  #dep { left: 1470px; top: 730px; width: 426px; height: 170px; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin-top: 8px; }
+  .st { flex: 1; text-align: center; background: #F2FAF4; border: 1px solid #CFE8D7; border-radius: 12px; padding: 6px 3px; }
+  .st svg { font-size: 22px; color: #0B5D3F; }
+  .st b { display: block; font-size: 13px; line-height: 1.15; margin-top: 2px; }
+  .st span { display: block; font-size: 11.5px; color: #3F6152; line-height: 1.2; margin-top: 1px; }
+  .arr { width: 16px; display: flex; align-items: center; justify-content: center; color: #1E8F4E; font-size: 14px; }
+  .dep-foot { margin-top: 8px; font-size: 13px; font-weight: 700; color: #22513D; text-align: center; }
+  .dep-foot i { font-style: normal; color: #9CCBAA; margin: 0 5px; }
+
+  /* outcomes + future */
+  #out { left: 24px; top: 912px; width: 1310px; height: 156px; }
+  .tiles { display: flex; gap: 10px; margin-top: 10px; }
+  .tile { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; background: linear-gradient(180deg, #E4F5EA, #CFEBD9); border: 1px solid #B8DEC4; border-radius: 14px; padding: 8px 6px; height: 98px; }
+  .tile .b { width: 38px; height: 38px; border-radius: 11px; background: #0B5D3F; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 21px; }
+  .tile b { font-size: 14.5px; margin-top: 5px; line-height: 1.15; }
+  .tile span { font-size: 12px; color: #3F6152; line-height: 1.15; margin-top: 2px; }
+  #fut { left: 1346px; top: 912px; width: 550px; height: 156px; }
+  .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .fi { display: flex; align-items: center; gap: 9px; background: #F2FAF4; border: 1px dashed #8FC9A1; border-radius: 12px; padding: 6px 10px; height: 45px; }
+  .fi svg { font-size: 20px; color: #1E8F4E; }
+  .fi b { font-size: 14px; line-height: 1.15; display: block; }
+  .fi span { font-size: 11.5px; color: #3F6152; display: block; line-height: 1.15; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="factory" viewBox="0 0 24 24"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></symbol>
+    <symbol id="checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+    <symbol id="bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+    <symbol id="cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+    <symbol id="pr" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="merge" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></symbol>
+    <symbol id="server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+    <symbol id="plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></symbol>
+    <symbol id="trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+    <symbol id="card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></symbol>
+    <symbol id="lang" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+    <symbol id="userx" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></symbol>
+    <symbol id="usercheck" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m10 7 5 3-5 3z"/></symbol>
+    <symbol id="msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= HEADER ================= -->
+<header class="header">
+  <div class="brand">
+    <img class="depi" src="img/depi-logo.png" alt="DEPI">
+    <img class="mcit" src="img/mcit-logo.png" alt="MCIT">
+    <div class="vbar"></div>
+    <div class="txt">
+      <b>DEPI</b>
+      <span>Digital Egypt Pioneers Initiative</span>
+      <span class="track">Track: Agentic AI Engineering</span>
+    </div>
+  </div>
+  <div class="title">
+    <h1>Nexus<em>:</em> Autonomous B2B Lead Generation</h1>
+    <div class="sum">An AI sales agent that finds, qualifies and contacts B2B customers on WhatsApp — every day, by itself</div>
+    <div class="team"><b>Team:</b> Nadeem Hassan · Moamen Talaat · Ahmed Mohamed · Nader Ahmed<span class="sep">|</span><b>Group code:</b> ALX5_AIS7_S1<span class="sep">|</span><b>Project repo code:</b> NHA-5-096</div>
+  </div>
+  <div class="nexus"><img src="img/nexus-logo.png" alt="Nexus"></div>
+</header>
+
+<!-- ================= ROADMAP ================= -->
+<section class="road">
+  <div class="seg"><span class="ic"><svg class="i"><use href="#users"/></svg></span><span class="pill"><i>01</i> PROBLEM</span>
+    <div class="kw">Manual lead gen · Many tools<br>Needs a technical operator</div></div>
+  <div class="seg"><span class="ic"><svg class="i"><use href="#bulb"/></svg></span><span class="pill"><i>02</i> SOLUTION</span>
+    <div class="kw">One product · Daily cycle<br>Human approval</div></div>
+  <div class="seg"><span class="ic"><svg class="i"><use href="#factory"/></svg></span><span class="pill"><i>03</i> TARGET USERS</span>
+    <div class="kw">Non-technical owners<br>Egyptian B2B SMBs</div></div>
+  <div class="seg"><span class="ic"><svg class="i"><use href="#checks"/></svg></span><span class="pill"><i>04</i> CORE FEATURES</span>
+    <div class="kw">ICP from files · Maps leads<br>WhatsApp · CRM &amp; reports</div></div>
+  <div class="seg hot"><span class="ic"><svg class="i"><use href="#bot"/></svg></span><span class="pill"><i>05</i> DAILY AGENT CYCLE</span>
+    <div class="kw">Build ICP · Find leads<br>Score &amp; enrich · Reach out</div></div>
+  <div class="seg"><span class="ic"><svg class="i"><use href="#refresh"/></svg></span><span class="pill"><i>06</i> REPLIES &amp; LEARNING</span>
+    <div class="kw">Classify · Escalate hot leads<br>Won / lost → better scoring</div></div>
+</section>
+
+<!-- ================= ARCHITECTURE ================= -->
+<section class="card" id="arch">
+  <div class="ttl"><span class="n">07</span><svg class="i"><use href="#network"/></svg>SYSTEM ARCHITECTURE</div>
+  <div class="stack"><div class="layer "><span class="li"><svg class="i"><use href="#users"/></svg></span><span class="ls"></span><div class="lt"><b>BUSINESS OWNER</b><span>User / Non-technical owner</span></div><div class="lg"><span class="lo"><svg class="i"><use href="#dash"/></svg></span></div></div><div class="layer "><span class="li"><svg class="i"><use href="#monitor"/></svg></span><span class="ls"></span><div class="lt"><b>WEB APPLICATION LAYER</b><span>Next.js · Web app</span></div><div class="lg"><span class="lo"><img src="img/logos/nextjs.png" alt="nextjs"></span><span class="lo"><img src="img/logos/typescript.png" alt="typescript"></span><span class="lo"><img src="img/logos/tailwind.png" alt="tailwind"></span></div></div><div class="layer "><span class="li"><svg class="i"><use href="#code"/></svg></span><span class="ls"></span><div class="lt"><b>BACKEND LAYER</b><span>FastAPI · REST API</span></div><div class="lg"><span class="lo"><img src="img/logos/fastapi.png" alt="fastapi"></span><span class="lo"><img src="img/logos/python.png" alt="python"></span></div></div><div class="layer "><span class="li"><svg class="i"><use href="#network"/></svg></span><span class="ls"></span><div class="lt"><b>ORCHESTRATION LAYER</b><span>Workflow orchestrator · arq · State machine</span></div><div class="lg"><span class="lo"><svg class="i"><use href="#refresh"/></svg></span></div></div><div class="layer "><span class="li"><svg class="i"><use href="#cpu"/></svg></span><span class="ls"></span><div class="lt"><b>LLM ADAPTER LAYER</b><span>Provider-neutral · Smart / Fast</span></div><div class="lg"><span class="lo"><svg class="i"><use href="#spark"/></svg></span></div></div><div class="layer "><span class="li"><svg class="i"><use href="#layers"/></svg></span><span class="ls"></span><div class="lt"><b>TOOLS &amp; ADAPTERS LAYER</b><span>Places · Crawl · WhatsApp</span></div><div class="lg"><span class="lo"><img src="img/logos/googlemaps.png" alt="googlemaps"></span><span class="lo"><svg class="i"><use href="#search"/></svg></span><span class="lo"><img src="img/logos/whatsapp.png" alt="whatsapp"></span></div></div><div class="layer mid"><span class="li"><svg class="i"><use href="#server"/></svg></span><span class="ls"></span><div class="lt"><b>DATA LAYER</b><span>PostgreSQL · Redis</span></div><div class="lg"><span class="lo"><img src="img/logos/postgresql.png" alt="postgresql"></span><span class="lo"><img src="img/logos/redis.png" alt="redis"></span></div></div><div class="layer dark"><span class="li"><svg class="i"><use href="#dash"/></svg></span><span class="ls"></span><div class="lt"><b>CRM &amp; REPORTING LAYER</b><span>CRM · Reports · Activity dashboard</span></div><div class="lg"><span class="lo"><svg class="i"><use href="#trend"/></svg></span></div></div></div>
+  <div class="sub"><svg class="i"><use href="#shield"/></svg>GUARDRAILS</div>
+  <div class="chips">
+    <span class="chip"><span class="d"><svg class="i"><use href="#shield"/></svg></span>Injection defense</span>
+    <span class="chip"><span class="d"><svg class="i"><use href="#userx"/></svg></span>Opt-out = final</span>
+    <span class="chip"><span class="d"><svg class="i"><use href="#play"/></svg></span>Demo routing</span>
+    <span class="chip"><span class="d"><svg class="i"><use href="#usercheck"/></svg></span>Human approval</span>
+    <span class="chip"><span class="d"><svg class="i"><use href="#pulse"/></svg></span>Every step traced</span>
+  </div>
+</section>
+
+<!-- ================= AI COMPONENTS ================= -->
+<section class="card" id="ai">
+  <div class="ttl"><span class="n">08</span><svg class="i"><use href="#cpu"/></svg>AI COMPONENTS<span class="note">Workflow agent — LLM only at decision points</span></div>
+<div class="bricks"><div class="brick "><div class="body"><span class="bi"><svg class="i"><use href="#cross"/></svg></span><b>ICP Builder</b></div><span class="tag smart">SMART</span></div><div class="brick "><div class="body"><span class="bi"><svg class="i"><use href="#trend"/></svg></span><b>Lead Scorer</b></div><span class="tag fast">FAST</span></div><div class="brick "><div class="body"><span class="bi"><svg class="i"><use href="#msg"/></svg></span><b>Message<br>Personalizer</b></div><span class="tag smart">SMART</span></div><div class="brick dark"><div class="body"><span class="bi"><svg class="i"><use href="#checks"/></svg></span><b>Reply<br>Classifier</b></div><span class="tag fast">FAST</span></div><div class="brick "><div class="body"><span class="bi"><svg class="i"><use href="#bot"/></svg></span><b>Reply Agent<br>tools</b></div><span class="tag smart">SMART + TOOLS</span></div><div class="brick "><div class="body"><span class="bi"><svg class="i"><use href="#refresh"/></svg></span><b>Feedback<br>Learner</b></div><span class="tag smart">SMART</span></div></div>
+  <div class="side rel">
+    <div class="row"><svg class="i"><use href="#trend"/></svg><div><b>Pipeline:</b> ICP → score → personalize → classify → reply</div></div>
+    <div class="row"><svg class="i"><use href="#refresh"/></svg><div><b>Loop:</b> won / lost deals → learned insights → Lead Scorer</div></div>
+    <div class="row"><svg class="i"><use href="#plug"/></svg><div><b>Provider-neutral</b> LLM adapter, structured outputs</div></div>
+    <div class="legend"><span class="tag smart">SMART = reasoning</span><span class="tag fast">FAST = bulk</span></div>
+  </div>
+</section>
+
+<!-- ================= TECH STACK ================= -->
+<section class="card" id="tech">
+  <div class="ttl"><span class="n">09</span><svg class="i"><use href="#layers"/></svg>TECH STACK</div>
+  <div class="pills"><div class="tp"><span class="lo"><img src="img/logos/python.png" alt="python"></span><span class="sp"></span><b>Python 3.12</b></div><div class="tp"><span class="lo"><img src="img/logos/fastapi.png" alt="fastapi"></span><span class="sp"></span><b>FastAPI</b></div><div class="tp"><span class="lo"><img src="img/logos/sqlalchemy.png" alt="sqlalchemy"></span><span class="sp"></span><b>SQLAlchemy</b></div><div class="tp"><span class="lo"><img src="img/logos/pydantic.png" alt="pydantic"></span><span class="sp"></span><b>Pydantic</b></div><div class="tp"><span class="lo"><svg class="i"><use href="#code"/></svg></span><span class="sp"></span><b>arq</b></div><div class="tp"><span class="lo"><img src="img/logos/postgresql.png" alt="postgresql"></span><span class="sp"></span><b>PostgreSQL</b></div><div class="tp"><span class="lo"><img src="img/logos/redis.png" alt="redis"></span><span class="sp"></span><b>Redis</b></div><div class="tp"><span class="lo"><img src="img/logos/docker.png" alt="docker"></span><span class="sp"></span><b>Docker</b></div><div class="tp"><span class="lo"><img src="img/logos/nextjs.png" alt="nextjs"></span><span class="sp"></span><b>Next.js</b></div><div class="tp"><span class="lo"><img src="img/logos/typescript.png" alt="typescript"></span><span class="sp"></span><b>TypeScript</b></div><div class="tp"><span class="lo"><img src="img/logos/tailwind.png" alt="tailwind"></span><span class="sp"></span><b>Tailwind</b></div><div class="tp"><span class="lo"><img src="img/logos/shadcn.png" alt="shadcn"></span><span class="sp"></span><b>shadcn/ui</b></div><div class="tp"><span class="lo"><img src="img/logos/googlemaps.png" alt="googlemaps"></span><span class="sp"></span><b>Google Places</b></div><div class="tp"><span class="lo"><img src="img/logos/whatsapp.png" alt="whatsapp"></span><span class="sp"></span><b>WhatsApp Cloud</b></div><div class="tp"><span class="lo"><img src="img/logos/ghactions.png" alt="ghactions"></span><span class="sp"></span><b>GitHub Actions</b></div></div>
+  <div class="apis">
+    <div class="ttl" style="font-size:14px;height:20px"><svg class="i"><use href="#plug"/></svg>APIs &amp; EXTERNAL SERVICES</div>
+    <div class="api"><svg class="i"><use href="#code"/></svg><div><b>REST API · /api/v1</b><span>FastAPI · WhatsApp webhooks</span></div></div>
+    <div class="api"><svg class="i"><use href="#map"/></svg><div><b>Google Places API (New)</b><span>Lead source</span></div></div>
+    <div class="api"><svg class="i"><use href="#msg"/></svg><div><b>WhatsApp Cloud API · LLM API</b><span>Outreach · OpenAI-compatible</span></div></div>
+  </div>
+</section>
+
+<!-- ================= TIMELINE ================= -->
+<section class="card" id="tl">
+  <div class="ttl"><span class="n">10</span><svg class="i"><use href="#cal"/></svg>DEVELOPMENT TIMELINE</div>
+  <div class="tl">
+    <div class="ph"><div class="p">P0</div><div class="t">Foundation</div><span class="dt"><svg class="i"><use href="#cal"/></svg>Nov 11–13</span></div>
+    <div class="ph"><div class="p">P1</div><div class="t">Context &amp; ICP</div><span class="dt"><svg class="i"><use href="#cal"/></svg>Nov 14–18</span></div>
+    <div class="ph"><div class="p">P2</div><div class="t">Sourcing &amp;<br>Qualification</div><span class="dt"><svg class="i"><use href="#cal"/></svg>Nov 19–23</span></div>
+    <div class="ph"><div class="p">P3</div><div class="t">Enrichment<br>WhatsApp · Replies</div><span class="dt"><svg class="i"><use href="#cal"/></svg>Nov 24–30</span></div>
+    <div class="ph"><div class="p">P4</div><div class="t">CRM · Escalation<br>Reports</div><span class="dt"><svg class="i"><use href="#cal"/></svg>Dec 1–6</span></div>
+    <div class="ph"><div class="p">FREEZE</div><div class="t">Rehearsals</div><span class="dt"><svg class="i"><use href="#cal"/></svg>Dec 7–10</span></div>
+    <div class="ph demo"><div class="p">DEMO</div><div class="t"><svg class="i" style="font-size:18px"><use href="#flag"/></svg></div><span class="dt"><svg class="i"><use href="#cal"/></svg>Dec 10, 2026</span></div>
+  </div>
+</section>
+
+<!-- ================= DEPLOYMENT ================= -->
+<section class="card" id="dep">
+  <div class="ttl"><span class="n">11</span><svg class="i"><use href="#rocket"/></svg>DEPLOYMENT</div>
+  <div class="flow">
+    <div class="st"><svg class="i"><use href="#pr"/></svg><b>Pull request</b><span>into develop</span></div>
+    <div class="arr">➜</div>
+    <div class="st"><svg class="i"><use href="#shield"/></svg><b>CI gate</b><span>tests · security</span></div>
+    <div class="arr">➜</div>
+    <div class="st"><svg class="i"><use href="#merge"/></svg><b>main</b><span>auto-publish</span></div>
+    <div class="arr">➜</div>
+    <div class="st"><svg class="i"><use href="#server"/></svg><b>Server</b><span>health check · rollback</span></div>
+  </div>
+  <div class="dep-foot">Docker Compose<i>·</i>GitHub Actions<i>·</i>PostgreSQL 16 + Redis 7</div>
+</section>
+
+<!-- ================= OUTCOMES ================= -->
+<section class="card" id="out">
+  <div class="ttl"><span class="n">12</span><svg class="i"><use href="#trophy"/></svg>PROJECT OUTCOMES</div>
+  <div class="tiles">
+    <div class="tile"><span class="b"><svg class="i"><use href="#monitor"/></svg></span><b>Working web app</b><span>SaaS for business owners</span></div>
+    <div class="tile"><span class="b"><svg class="i"><use href="#dash"/></svg></span><b>CRM &amp; reports</b><span>Cost per qualified lead</span></div>
+    <div class="tile"><span class="b"><svg class="i"><use href="#pulse"/></svg></span><b>Agent activity</b><span>Runs, steps, tokens, cost</span></div>
+    <div class="tile"><span class="b"><svg class="i"><use href="#code"/></svg></span><b>REST API</b><span>/api/v1 + webhooks</span></div>
+    <div class="tile"><span class="b"><svg class="i"><use href="#flask"/></svg></span><b>Eval suites</b><span>Scoring · replies · safety</span></div>
+    <div class="tile"><span class="b"><svg class="i"><use href="#doc"/></svg></span><b>Source code &amp; docs</b><span>GitHub · CI/CD · dev log</span></div>
+  </div>
+</section>
+
+<!-- ================= FUTURE ================= -->
+<section class="card" id="fut">
+  <div class="ttl"><span class="n">13</span><svg class="i"><use href="#spark"/></svg>FUTURE ENHANCEMENTS</div>
+  <div class="fgrid">
+    <div class="fi"><svg class="i"><use href="#link"/></svg><div><b>Meta Embedded Signup</b><span>One-click WhatsApp connect</span></div></div>
+    <div class="fi"><svg class="i"><use href="#search"/></svg><div><b>Facebook / Instagram</b><span>Page discovery</span></div></div>
+    <div class="fi"><svg class="i"><use href="#cross"/></svg><div><b>Intent pixel</b><span>Website intent signals</span></div></div>
+    <div class="fi"><svg class="i"><use href="#lang"/></svg><div><b>Arabic UI · Billing</b><span>Plans for tenants</span></div></div>
+  </div>
+</section>
+
+<script>
+  // Layout self-check: report any text overflow or overlapping cards.
+  window.addEventListener('load', () => {
+    const issues = [];
+    document.querySelectorAll('.card, .st, .t, .kw, .layer, .lt, .tp, .brick .body, .tile, .fi, .api, .chip, .title, .brand, .pill, .tag').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        issues.push('overflow: ' + (el.id || el.className) + ' "' + el.textContent.trim().slice(0, 40).replace(/\s+/g, ' ') + '" ' + el.scrollWidth + 'x' + el.scrollHeight + ' > ' + el.clientWidth + 'x' + el.clientHeight);
+    });
+    const boxes = [...document.querySelectorAll('.card, .road, .header')].map(e => [e.id || e.className, e.getBoundingClientRect()]);
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const [a, r] = boxes[i], [b, s] = boxes[j];
+      if (r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom) issues.push('overlap: ' + a + ' / ' + b);
+    }
+    // children leaving their card
+    document.querySelectorAll('.card').forEach(c => {
+      const R = c.getBoundingClientRect();
+      c.querySelectorAll('*').forEach(k => { const r = k.getBoundingClientRect();
+        if (r.width && (r.right > R.right + 1 || r.bottom > R.bottom + 1 || r.left < R.left - 1)) issues.push('escapes ' + c.id + ': ' + (k.className.baseVal ?? k.className) + ' ' + Math.round(r.right) + ',' + Math.round(r.bottom)); });
+    });
+    // tags overlapping each other
+    const tags = [...document.querySelectorAll('#ai .tiers .tag')].map(t => t.getBoundingClientRect());
+    for (let i = 1; i < tags.length; i++) if (tags[i].left < tags[i-1].right) issues.push('tag overlap ' + i);
+    const pre = document.createElement('pre'); pre.id = 'report'; pre.style.display = 'none';
+    pre.textContent = 'CHECK:' + (issues.length ? issues.join('\n') : 'OK'); document.body.appendChild(pre);
+  });
+</script>
+</body>
+</html>
