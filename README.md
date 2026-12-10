@@ -9,6 +9,9 @@ Project repo code: **NHA-5-096**
 
 **Live application:** <https://nexusb2b.app/>
 
+**Full documentation:** [`Documentation/Nexus-B2B-Project-Documentation.pdf`](Documentation/Nexus-B2B-Project-Documentation.pdf)
+(Word version in the same folder)
+
 ---
 
 Nexus B2B is an AI sales-development agent for Egyptian B2B businesses. A non-technical owner uploads a few files
