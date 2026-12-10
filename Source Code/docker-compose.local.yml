@@ -1,0 +1,85 @@
+services:
+  db:
+    volumes:
+      - nexus_pgdata:/var/lib/postgresql/data
+
+  waha:
+    image: devlikeapro/waha:latest
+    ports:
+      - "127.0.0.1:3005:3000"
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+      WAHA_PRINT_QR: "false"
+      WAHA_API_KEY: "${WAHA_API_KEY:-nexus-local-waha-key}"
+    volumes:
+      - nexus_waha_sessions:/app/.sessions
+    restart: unless-stopped
+
+  voice-bridge:
+    build:
+      context: ./voice-bridge
+    ports:
+      - "127.0.0.1:3006:3006"
+    environment:
+      PORT: 3006
+      VOICE_BRIDGE_API_KEY: "${VOICE_BRIDGE_API_KEY:-nexus-local-waha-key}"
+      BACKEND_BASE_URL: http://api:8000
+      SESSIONS_DIR: /app/sessions
+      # Voice activity detection settings (see .env.example); unset means the built-in defaults.
+      # bridge = our VAD decides the turns; gemini = Gemini's own (tuned) detection decides.
+      VOICE_TURN_MODE: "${VOICE_TURN_MODE:-gemini}"
+      VOICE_VAD_DENOISE: "${VOICE_VAD_DENOISE:-}"
+      VOICE_VAD_START_THRESHOLD: "${VOICE_VAD_START_THRESHOLD:-}"
+      VOICE_VAD_END_THRESHOLD: "${VOICE_VAD_END_THRESHOLD:-}"
+      VOICE_VAD_START_MS: "${VOICE_VAD_START_MS:-}"
+      VOICE_VAD_END_MS: "${VOICE_VAD_END_MS:-}"
+      VOICE_VAD_PREROLL_MS: "${VOICE_VAD_PREROLL_MS:-}"
+      VOICE_VAD_BARGE_IN_THRESHOLD: "${VOICE_VAD_BARGE_IN_THRESHOLD:-}"
+      VOICE_VAD_BARGE_IN_MS: "${VOICE_VAD_BARGE_IN_MS:-}"
+      VOICE_VAD_SNR_DB: "${VOICE_VAD_SNR_DB:-}"
+      VOICE_VAD_FLOOR_WINDOW_MS: "${VOICE_VAD_FLOOR_WINDOW_MS:-}"
+      VOICE_VAD_MIN_SPEECH_DBFS: "${VOICE_VAD_MIN_SPEECH_DBFS:-}"
+      VOICE_BRIDGE_LOG_LEVEL: "${VOICE_BRIDGE_LOG_LEVEL:-info}"
+    volumes:
+      - nexus_voice_sessions:/app/sessions
+    restart: unless-stopped
+
+  api:
+    environment:
+      WAHA_BASE_URL: http://waha:3000
+      WAHA_API_KEY: "${WAHA_API_KEY:-nexus-local-waha-key}"
+      WAHA_WEBHOOK_URL: http://api:8000/api/v1/webhooks/whatsapp/waha
+      VOICE_BRIDGE_BASE_URL: http://voice-bridge:3006
+      VOICE_BRIDGE_API_KEY: "${VOICE_BRIDGE_API_KEY:-nexus-local-waha-key}"
+      # Gemini's own turn detection (see .env.example), used when Gemini decides the turns.
+      VOICE_LIVE_START_SENSITIVITY: "${VOICE_LIVE_START_SENSITIVITY:-START_SENSITIVITY_LOW}"
+      VOICE_LIVE_END_SENSITIVITY: "${VOICE_LIVE_END_SENSITIVITY:-END_SENSITIVITY_LOW}"
+      VOICE_LIVE_PREFIX_PADDING_MS: "${VOICE_LIVE_PREFIX_PADDING_MS:-500}"
+      VOICE_LIVE_SILENCE_MS: "${VOICE_LIVE_SILENCE_MS:-800}"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      waha:
+        condition: service_started
+      voice-bridge:
+        condition: service_started
+
+  worker:
+    environment:
+      WAHA_BASE_URL: http://waha:3000
+      WAHA_API_KEY: "${WAHA_API_KEY:-nexus-local-waha-key}"
+      WAHA_WEBHOOK_URL: http://api:8000/api/v1/webhooks/whatsapp/waha
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      waha:
+        condition: service_started
+
+volumes:
+  nexus_pgdata:
+  nexus_waha_sessions:
+  nexus_voice_sessions:

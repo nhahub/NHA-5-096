@@ -1,0 +1,11 @@
+[Unit]
+Description=Check every minute for a new CI-approved main commit to publish
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

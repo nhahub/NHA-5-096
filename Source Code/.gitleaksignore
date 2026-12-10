@@ -1,0 +1,3 @@
+# Known false positives for gitleaks (one fingerprint per line: commit:file:rule:line).
+# Dummy JWT secret used by the CI smoke test in 805dec3; the value was never a real secret.
+805dec330438d32260166291c1fb1d8b5a516e20:.github/workflows/ci.yml:generic-api-key:164

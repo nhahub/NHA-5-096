@@ -1,0 +1,9 @@
+# Code owners must approve pull requests that touch these paths (enforced by the branch rulesets).
+# This stops a PR from weakening the CI gates, the deploy, the agent rules or the contracts on its own.
+# Code owners need write access to the repo. With two owners, each can approve the other's changes.
+
+/.github/              @MoamenTalaat04 @NadimHassan09
+/deploy/               @MoamenTalaat04 @NadimHassan09
+/CLAUDE.md             @MoamenTalaat04 @NadimHassan09
+/docs/CONTRACTS.md     @MoamenTalaat04 @NadimHassan09
+/docs/CI_CD.md         @MoamenTalaat04 @NadimHassan09

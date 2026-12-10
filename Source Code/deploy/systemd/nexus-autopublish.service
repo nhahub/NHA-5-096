@@ -1,0 +1,11 @@
+[Unit]
+Description=NEXUS B2B auto-publish: deploy the latest main commit that passed CI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/var/www/html/Nexus-B2B/deploy/autopublish.sh
+# A full deploy (npm ci + next build) takes ~1-2 minutes.
+TimeoutStartSec=30min

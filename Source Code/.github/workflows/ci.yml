@@ -1,0 +1,271 @@
+# CI test gates. Every pull request into `develop` or `main` must pass the "CI gate" check
+# (required by the branch rulesets, see docs/CI_CD.md) before it can be merged. The same gates run again
+# after each merge, and the server only publishes a `main` commit whose "CI gate" passed.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  COVERAGE_MIN: "70" # backend line coverage may not drop below this (was 72% when introduced)
+
+jobs:
+  backend:
+    name: Backend (lint, types, migrations, tests, coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app -d app" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app
+      REDIS_URL: redis://localhost:6379/0
+      USE_MOCK_ADAPTERS: "true"
+      USE_MOCK_LLM: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install dependencies (lockfile must be up to date)
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Formatting
+        run: uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy app
+      - name: Migrations have a single head (no diverged branches)
+        run: test "$(uv run alembic heads | wc -l)" -eq 1 || { uv run alembic heads; exit 1; }
+      - name: Migrations apply on an empty database
+        run: uv run alembic upgrade head
+      - name: Models and migrations are in sync
+        run: uv run alembic check
+      - name: Migrations roll back and re-apply cleanly
+        run: |
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+      - name: Tests + coverage floor
+        run: uv run --with pytest-cov pytest -q --cov=app --cov-report=term --cov-fail-under="$COVERAGE_MIN"
+
+  frontend:
+    name: Frontend (lint, types, tests, build, audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies (lockfile must be up to date)
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Tests
+        run: npm run test
+      - name: Production build
+        run: npm run build
+      - name: No high/critical vulnerabilities in npm dependencies
+        run: npm audit --audit-level=high
+
+  security:
+    name: Security (secrets, Python deps, new deps)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # scan the whole history, not just the last commit
+      - name: No secrets committed (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            git /repo --no-banner --redact --verbose
+      - uses: astral-sh/setup-uv@v6
+      - name: No known vulnerabilities in Python dependencies (pip-audit)
+        working-directory: backend
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project -q > /tmp/requirements.txt
+          uvx pip-audit -r /tmp/requirements.txt --disable-pip --no-deps --progress-spinner off
+      - name: New dependencies have no high-severity advisories
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  architecture:
+    name: Architecture rules (CLAUDE.md)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Non-negotiable rules
+        run: python .github/scripts/arch_guard.py
+
+  smoke:
+    name: Smoke test (the whole app boots)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app -d app" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://app:app@localhost:5432/app
+      REDIS_URL: redis://localhost:6379/0
+      USE_MOCK_ADAPTERS: "true"
+      USE_MOCK_LLM: "true"
+      BACKEND_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Throwaway JWT secret for this run
+        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Install and migrate
+        run: |
+          (cd backend && uv sync --locked && uv run alembic upgrade head)
+          (cd frontend && npm ci && npm run build)
+      - name: Start API, worker and frontend
+        run: |
+          (cd backend && nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/api.log 2>&1 &)
+          (cd backend && nohup uv run arq app.workers.main.WorkerSettings > /tmp/worker.log 2>&1 &)
+          (cd frontend && nohup npm run start -- -p 3001 > /tmp/web.log 2>&1 &)
+      - name: Everything answers
+        run: |
+          check() {
+            for _ in $(seq 1 45); do
+              if curl -fsS -m 5 -o /tmp/body "$1"; then echo "OK  $1"; return 0; fi
+              sleep 2
+            done
+            echo "::error::no healthy answer from $1"; return 1
+          }
+          check http://127.0.0.1:8000/api/v1/health
+          grep -q '"status":"ok"' /tmp/body || { echo "::error::API health is degraded"; cat /tmp/body; exit 1; }
+          check http://127.0.0.1:3001/
+          check http://127.0.0.1:3001/api/v1/health   # frontend -> backend proxy
+          sleep 3
+          pgrep -f "arq app.workers.main.WorkerSettings" > /dev/null || { echo "::error::worker exited"; exit 1; }
+      - name: Logs
+        if: always()
+        run: |
+          for f in /tmp/api.log /tmp/worker.log /tmp/web.log; do echo "::group::$f"; tail -n 80 "$f" || true; echo "::endgroup::"; done
+
+  docker:
+    name: Docker (images build, stack boots, data stays on the host)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: nexus
+      NEXUS_DATA_DIR: ${{ github.workspace }}/../nexus-data
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production-like .env (mocks on, throwaway secrets)
+        run: |
+          cp .env.example .env
+          {
+            echo "USE_MOCK_ADAPTERS=true"
+            echo "USE_MOCK_LLM=true"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "NEXUS_DATA_DIR=${NEXUS_DATA_DIR}"
+          } >> .env
+          mkdir -p "$NEXUS_DATA_DIR/uploads"
+      - name: Compose file is valid
+        run: docker compose -f docker-compose.prod.yml config --quiet
+      - name: Build images (backend, frontend, database)
+        run: IMAGE_TAG=ci docker compose -f docker-compose.prod.yml build
+      - name: Start the stack and run migrations
+        run: |
+          export IMAGE_TAG=ci
+          docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120 db redis
+          docker compose -f docker-compose.prod.yml run --rm --no-deps api alembic upgrade head
+          docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 180
+      - name: Everything answers
+        run: |
+          for url in http://127.0.0.1:8000/health http://127.0.0.1:3001/ http://127.0.0.1:3001/api/v1/health; do
+            curl -fsS -m 10 --retry 20 --retry-delay 3 --retry-all-errors -o /dev/null "$url" && echo "OK  $url"
+          done
+          test "$(docker inspect -f '{{.State.Running}}' nexus-worker-1)" = true
+      - name: Data is on the host disk and survives recreating the containers
+        run: |
+          export IMAGE_TAG=ci
+          sudo test -f "$NEXUS_DATA_DIR/postgres/PG_VERSION" || { echo "::error::postgres data is not on the host"; exit 1; }
+          docker compose -f docker-compose.prod.yml exec -T db \
+            sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE TABLE ci_persist AS SELECT 4242 AS v;"'
+          docker compose -f docker-compose.prod.yml down
+          docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 180
+          value=$(docker compose -f docker-compose.prod.yml exec -T db \
+            sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT v FROM ci_persist"')
+          test "$value" = 4242 || { echo "::error::data was lost after recreating the containers"; exit 1; }
+          echo "data survived: $value"
+      - name: Logs
+        if: always()
+        run: docker compose -f docker-compose.prod.yml logs --no-color --tail 80 || true
+
+  # One stable check name for the branch rulesets to require, whatever jobs are added above.
+  gate:
+    name: CI gate
+    if: always()
+    needs: [backend, frontend, security, architecture, smoke, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All gates passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null

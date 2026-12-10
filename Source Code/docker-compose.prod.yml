@@ -1,0 +1,150 @@
+# Production stack for the server. (Local development keeps using docker-compose.yml for db + redis only.)
+#
+#   docker compose -f docker-compose.prod.yml up -d        # normally run by deploy/deploy.sh, not by hand
+#
+# Images: nexus-backend (api + worker), nexus-frontend (web), nexus-db (postgres), nexus-voice-bridge
+# (voice-bridge) + the official redis image.
+#
+# DATA LIVES ON THE SERVER'S DISK, NOT IN DOCKER: everything persistent is a bind mount under ${NEXUS_DATA_DIR}
+# (default /var/lib/nexus):
+#   ${NEXUS_DATA_DIR}/postgres   PostgreSQL data directory
+#   ${NEXUS_DATA_DIR}/redis      Redis append-only file (job queue)
+#   ${NEXUS_DATA_DIR}/uploads    files uploaded by tenants (knowledge base)
+#   ${NEXUS_DATA_DIR}/voice-sessions  linked WhatsApp Voice Agent sessions (voice-bridge)
+# Removing containers or images, or rebuilding them, never touches these folders.
+#
+# Settings come from the repo-root .env (the same file the app uses). Required there:
+#   POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB   (see .env.example)
+# DATABASE_URL / REDIS_URL / WAHA_BASE_URL / UPLOAD_DIR in .env are overridden below for the container network.
+#
+# Every port is published on 127.0.0.1 only; nginx is the public entry point (it proxies to :3001).
+# The stack's network has a fixed subnet (NEXUS_SUBNET) so the host firewall can allow exactly it to reach WAHA
+# on port 3005 (deploy/allow-waha-from-docker.sh).
+
+name: nexus
+
+x-backend: &backend
+  image: nexus-backend:${IMAGE_TAG:-latest}
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-app}
+    REDIS_URL: redis://redis:6379/0
+    WAHA_BASE_URL: ${WAHA_DOCKER_URL:-http://host.docker.internal:3005}
+    # Where WAHA (on the host network) posts incoming WhatsApp messages: the API's port on the host. The public
+    # https URL is not used because the server may not reach its own public address from the inside.
+    WAHA_WEBHOOK_URL: ${WAHA_WEBHOOK_URL:-http://127.0.0.1:8000/api/v1/webhooks/whatsapp/waha}
+    # The WhatsApp Voice Agent sidecar (service voice-bridge below). Without this the API would look for it on its
+    # own 127.0.0.1 and the Voice Agent QR code fails with ConnectError.
+    VOICE_BRIDGE_BASE_URL: http://voice-bridge:3006
+    VOICE_BRIDGE_API_KEY: ${VOICE_BRIDGE_API_KEY:-nexus-local-waha-key}
+    UPLOAD_DIR: ./data/uploads
+    # The server always uses the real search, enrichment and channel adapters, whatever .env says: the mock
+    # adapters invent "Demo …" businesses and fake phone numbers, which must never exist in production.
+    # Demo mode is off by default (migration 0025): messages go to the leads' real numbers.
+    USE_MOCK_ADAPTERS: "false"
+  volumes:
+    - ${NEXUS_DATA_DIR:-/var/lib/nexus}/uploads:/app/data/uploads
+  extra_hosts:
+    - "host.docker.internal:host-gateway" # WAHA runs on the host network
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+
+services:
+  db:
+    image: nexus-db:${IMAGE_TAG:-latest}
+    build:
+      context: ./database
+    environment:
+      # Used only when the data directory is empty (first start); existing data keeps its own users.
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+    volumes:
+      - ${NEXUS_DATA_DIR:-/var/lib/nexus}/postgres:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432" # for admin tools on the server only
+    shm_size: 256mb
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ${NEXUS_DATA_DIR:-/var/lib/nexus}/redis:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    <<: *backend
+    build:
+      context: ./backend # api builds nexus-backend; worker runs the same image
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    <<: *backend
+    command: ["arq", "app.workers.main.WorkerSettings"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, redis; redis.Redis.from_url(os.environ['REDIS_URL'], socket_timeout=3).ping()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    stop_grace_period: 60s # let a running job finish on deploy
+
+  # WhatsApp Voice Agent: a Baileys session per tenant that shows the "Link WhatsApp (Voice Agent)" QR code and
+  # answers WhatsApp calls. Linked sessions are kept on the server's disk (${NEXUS_DATA_DIR}/voice-sessions), so
+  # restarts and deploys do not unlink the phone.
+  voice-bridge:
+    image: nexus-voice-bridge:${IMAGE_TAG:-latest}
+    build:
+      context: ./voice-bridge
+    environment:
+      PORT: 3006
+      VOICE_BRIDGE_API_KEY: ${VOICE_BRIDGE_API_KEY:-nexus-local-waha-key}
+      WAHA_WEBHOOK_TOKEN: ${WAHA_WEBHOOK_TOKEN:-}
+      BACKEND_BASE_URL: http://api:8000
+      SESSIONS_DIR: /app/sessions
+    volumes:
+      - ${NEXUS_DATA_DIR:-/var/lib/nexus}/voice-sessions:/app/sessions
+    ports:
+      - "127.0.0.1:3006:3006" # for debugging on the server only
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    image: nexus-frontend:${IMAGE_TAG:-latest}
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3001:3001"
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${NEXUS_SUBNET:-172.31.250.0/24}

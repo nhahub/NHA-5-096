@@ -1,0 +1,32 @@
+# Only `develop` (from this repository) may be merged into `main`.
+# The "Branch policy" check is required on `main` by the branch ruleset (docs/CI_CD.md), so a pull request
+# into `main` from any other branch can never be merged.
+name: Branch policy
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  only-develop-to-main:
+    name: Branch policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Source branch must be develop
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          echo "Pull request: ${HEAD_REPO}:${HEAD_REF} -> main"
+          if [ "$HEAD_REPO" != "$THIS_REPO" ] || [ "$HEAD_REF" != "develop" ]; then
+            echo "::error::Only the 'develop' branch of ${THIS_REPO} can be merged into 'main'."
+            echo "::error::Open your pull request against 'develop' instead."
+            exit 1
+          fi
+          echo "OK: develop -> main"

@@ -1,0 +1,21 @@
+{
+  "name": "nexus-voice-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "vad:live-test": "node tools/vad-live-test.mjs",
+    "postinstall": "node scripts/patch-baileys-caller.mjs"
+  },
+  "dependencies": {
+    "@jitsi/rnnoise-wasm": "0.2.1",
+    "@whiskeysockets/baileys": "7.1.1",
+    "baileys-caller": "git+https://github.com/SheIITear/baileys-caller.git#36c6e0a03d7d80723b4f203a45d4cb9e1a4b86f6",
+    "express": "4.22.3",
+    "onnxruntime-node": "1.31.1",
+    "qrcode": "1.5.4",
+    "ws": "8.23.1"
+  }
+}
