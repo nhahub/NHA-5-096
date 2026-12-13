@@ -9,6 +9,7 @@ Project repo code: **NHA-5-096**
 **Team:** Nadeem Hassan (Team Leader) · Moamen Talaat · Nader Ahmed · Ahmed Mohamed Gaber
 
 **Live application:** <https://nexusb2b.app/>
+![QR code](qr-code.png)
 
 **Full documentation:** [`Documentation/Nexus-B2B-Project-Documentation.pdf`](Documentation/Nexus-B2B-Project-Documentation.pdf)
 (Word version in the same folder)
